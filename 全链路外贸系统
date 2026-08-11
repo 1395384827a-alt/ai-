@@ -1,0 +1,1015 @@
+ai-export-os/
+├── app/
+│   ├── (auth)/
+│   │   ├── login/
+│   │   └── register/
+│   ├── (dashboard)/
+│   │   ├── dashboard/
+│   │   ├── products/
+│   │   ├── customers/
+│   │   ├── inquiries/
+│   │   └── settings/
+│   ├── api/
+│   │   └── health/
+│   ├── layout.tsx
+│   └── page.tsx
+│
+├── components/
+│   ├── ui/
+│   ├── dashboard/
+│   ├── products/
+│   ├── customers/
+│   └── inquiries/
+│
+├── lib/
+│   ├── supabase/
+│   │   ├── client.ts
+│   │   ├── server.ts
+│   │   └── middleware.ts
+│   ├── ai/
+│   │   ├── openai.ts
+│   │   └── types.ts
+│   ├── adapters/
+│   ├── services/
+│   ├── logger/
+│   └── errors/
+│
+├── types/
+│   ├── database.ts
+│   ├── product.ts
+│   ├── customer.ts
+│   └── inquiry.ts
+│
+├── supabase/
+│   ├── migrations/
+│   └── seed.sql
+│
+├── tests/
+│   ├── unit/
+│   └── integration/
+│
+├── middleware.ts
+├── .env.example
+├── package.json
+├── tsconfig.json
+└── README.md
+产品
+↓
+AI分析
+↓
+AI选市场
+↓
+AI生成内容
+↓
+AI寻找潜在客户
+↓
+AI客户评分
+↓
+AI生成个性化开发内容
+↓
+进入CRM
+↓
+客户询盘
+↓
+AI分析
+↓
+AI辅助回复
+↓
+AI报价
+↓
+人工审核
+↓
+成交
+↓
+AI跟进
+↓
+数据分析AI Export OS
+│
+├── Dashboard
+│
+├── Product Center
+│
+├── Market Intelligence
+│
+├── AI Content Factory
+│
+├── Lead Center
+│
+├── CRM
+│
+├── Inquiry Center
+│
+├── AI Sales Assistant
+│
+├── Quotation
+│
+├── Follow-up
+│
+├── AI Agents
+│
+└── SettingsTotal Leads
+New Leads
+Hot Leads
+New Inquiries
+Pending Quotations
+Open Opportunities
+Won Deals
+Pipeline Value
+Won RevenueAI TODAY
+
+发现客户：127
+筛选客户：43
+生成开发信：28
+客户回复：8
+高意向客户：6
+需要你处理：4Product Name
+Model
+Category
+Description
+Application
+Capacity
+Voltage
+Material
+Dimensions
+Weight
+MOQ
+Lead Time
+Cost
+Target Price
+Minimum Price
+Currency
+StatusProduct Title
+Short Description
+Long Description
+Key Features
+Technical Description
+SEO Title
+SEO Description
+SEO Keywords
+FAQ
+LinkedIn Post
+Facebook Post
+Instagram Caption
+TikTok Script
+YouTube Description
+Email Introduction
+WhatsApp Introduction用户输入：
+
+目标国家
+目标产品
+目标行业
+
+例如：
+
+Country:
+Nigeria
+
+Product:
+Canning Machine
+
+Industry:
+Food Manufacturing
+
+AI输出：
+
+Market Overview
+Demand
+Competition
+Customer Types
+Potential Applications
+Price Range
+Competitor Analysis
+Market Risks
+Opportunity Score
+Recommended Products
+Recommended Strategy输入：
+
+Country
+Industry
+Product
+Customer Type
+Target Number
+
+例如：
+
+Country: Kenya
+Industry: Food Manufacturing
+Product: Canning Machine
+Target: 100数据
+
+每个客户：
+
+Company
+Country
+City
+Website
+Industry
+Company Size
+Contact
+Position
+Email
+Phone
+WhatsApp
+LinkedIn
+Source
+Lead Score
+Lead Level
+Status评分：
+
+0–39 = LOW
+
+40–69 = MEDIUM
+
+70–84 = HIGH
+
+85–100 = HOT评分：
+
+0–39 = LOW
+
+40–69 = MEDIUM
+
+70–84 = HIGH
+
+85–100 = HOTIndustry Fit
+Product Fit
+Company Size
+Buying Signal
+Website Activity
+Expansion Signal
+Contact Quality
+Geographic PriorityNEW
+ ↓
+CONTACTED
+ ↓
+REPLIED
+ ↓
+QUALIFIED
+ ↓
+OPPORTUNITY
+ ↓
+QUOTATION
+ ↓
+NEGOTIATION
+ ↓
+WON / LOST
+Inquiry Inbox
+Industry:
+Seafood
+
+Product:
+Tuna
+
+Equipment:
+Complete Canning Line
+
+Capacity:
+5,000 cans/hour
+
+Intent:
+HIGH
+
+Missing Information:
+Can diameter
+Can height
+Product weight
+Voltage
+Packaging requirements
+Customer Message
+↓
+AI Analysis
+↓
+Intent
+↓
+Customer Emotion
+↓
+Requirements
+↓
+Recommended Response
+Customer Intent:
+Quotation
+
+Recommended Response:
+...
+EXW
+FOB
+CFR
+CIF
+Cost
++
+Shipping
++
+Insurance
++
+Commission
++
+Other Cost
++
+Profit
+=
+Selling Price
+Cost Price
+Target Price
+Minimum Price
+Day 0
+Initial Contact
+
+Day 3
+Follow-up
+
+Day 7
+Send Case Study
+
+Day 14
+Product Follow-up
+
+Day 30
+Long-term Follow-up
+Product
+Target Country
+Target Customer
+Platform
+Content Type
+AI生成
+↓
+Content Queue
+↓
+人工审核
+↓
+发布
+create extension if not exists "uuid-ossp";
+
+-- =========================
+-- PRODUCTS
+-- =========================
+
+create table products (
+    id uuid primary key default uuid_generate_v4(),
+    name text not null,
+    model text,
+    category text,
+    description text,
+    application text,
+    specifications jsonb default '{}'::jsonb,
+    capacity text,
+    voltage text,
+    material text,
+    dimensions text,
+    weight numeric,
+    moq integer,
+    lead_time_days integer,
+    cost numeric,
+    target_price numeric,
+    minimum_price numeric,
+    currency text default 'USD',
+    status text default 'active',
+    created_at timestamptz default now(),
+    updated_at timestamptz default now()
+);
+
+-- =========================
+-- PRODUCT MEDIA
+-- =========================
+
+create table product_media (
+    id uuid primary key default uuid_generate_v4(),
+    product_id uuid references products(id) on delete cascade,
+    type text not null,
+    url text not null,
+    title text,
+    created_at timestamptz default now()
+);
+
+-- =========================
+-- LEADS
+-- =========================
+
+create table leads (
+    id uuid primary key default uuid_generate_v4(),
+    company_name text not null,
+    country text,
+    city text,
+    website text,
+    industry text,
+    company_size text,
+    contact_name text,
+    job_title text,
+    email text,
+    phone text,
+    whatsapp text,
+    linkedin text,
+    source text,
+    lead_score integer default 0,
+    lead_level text default 'low',
+    status text default 'new',
+    notes text,
+    created_at timestamptz default now(),
+    updated_at timestamptz default now()
+);
+
+-- =========================
+-- LEAD ACTIVITIES
+-- =========================
+
+create table lead_activities (
+    id uuid primary key default uuid_generate_v4(),
+    lead_id uuid references leads(id) on delete cascade,
+    activity_type text not null,
+    channel text,
+    direction text,
+    content text,
+    created_at timestamptz default now()
+);
+
+-- =========================
+-- INQUIRIES
+-- =========================
+
+create table inquiries (
+    id uuid primary key default uuid_generate_v4(),
+    lead_id uuid references leads(id) on delete set null,
+    product_id uuid references products(id) on delete set null,
+    source text,
+    original_message text,
+    language text,
+    intent text,
+    quantity integer,
+    budget numeric,
+    requirements jsonb default '{}'::jsonb,
+    ai_summary text,
+    ai_score integer,
+    status text default 'new',
+    created_at timestamptz default now()
+);
+
+-- =========================
+-- QUOTATIONS
+-- =========================
+
+create table quotations (
+    id uuid primary key default uuid_generate_v4(),
+    lead_id uuid references leads(id) on delete set null,
+    inquiry_id uuid references inquiries(id) on delete set null,
+    product_id uuid references products(id) on delete set null,
+    quantity integer default 1,
+    cost numeric,
+    shipping_cost numeric default 0,
+    insurance_cost numeric default 0,
+    other_cost numeric default 0,
+    profit_margin numeric,
+    selling_price numeric,
+    currency text default 'USD',
+    incoterm text,
+    valid_until date,
+    status text default 'draft',
+    created_at timestamptz default now()
+);
+
+-- =========================
+-- FOLLOW UPS
+-- =========================
+
+create table followups (
+    id uuid primary key default uuid_generate_v4(),
+    lead_id uuid references leads(id) on delete cascade,
+    type text,
+    channel text,
+    content text,
+    scheduled_at timestamptz,
+    sent_at timestamptz,
+    status text default 'pending',
+    created_at timestamptz default now()
+);
+
+-- =========================
+-- CONTENT
+-- =========================
+
+create table contents (
+    id uuid primary key default uuid_generate_v4(),
+    product_id uuid references products(id) on delete set null,
+    platform text,
+    content_type text,
+    title text,
+    body text,
+    media_url text,
+    status text default 'draft',
+    created_at timestamptz default now()
+);
+
+-- =========================
+-- AI ANALYSIS
+-- =========================
+
+create table ai_analyses (
+    id uuid primary key default uuid_generate_v4(),
+    entity_type text not null,
+    entity_id uuid,
+    analysis_type text not null,
+    input jsonb,
+    output jsonb,
+    model text,
+    created_at timestamptz default now()
+);
+
+-- =========================
+-- MARKET RESEARCH
+-- =========================
+
+create table market_research (
+    id uuid primary key default uuid_generate_v4(),
+    country text not null,
+    industry text,
+    product text,
+    summary text,
+    demand_score integer,
+    competition_score integer,
+    opportunity_score integer,
+    analysis jsonb,
+    created_at timestamptz default now()
+);
+
+-- =========================
+-- AI TASKS
+-- =========================
+
+create table ai_tasks (
+    id uuid primary key default uuid_generate_v4(),
+    task_type text not null,
+    status text default 'pending',
+    input jsonb,
+    output jsonb,
+    error_message text,
+    started_at timestamptz,
+    completed_at timestamptz,
+    created_at timestamptz default now()
+);
+ai-export-os/
+│
+├── app/
+│   ├── dashboard/
+│   │
+│   ├── products/
+│   │   ├── page.tsx
+│   │   ├── new/
+│   │   └── [id]/
+│   │
+│   ├── markets/
+│   │
+│   ├── leads/
+│   │   ├── page.tsx
+│   │   └── [id]/
+│   │
+│   ├── inquiries/
+│   │
+│   ├── quotations/
+│   │
+│   ├── followups/
+│   │
+│   ├── content/
+│   │
+│   ├── settings/
+│   │
+│   └── api/
+│       ├── ai/
+│       ├── products/
+│       ├── leads/
+│       ├── inquiries/
+│       ├── quotations/
+│       └── content/
+│
+├── components/
+│   ├── dashboard/
+│   ├── products/
+│   ├── leads/
+│   ├── inquiries/
+│   ├── quotations/
+│   ├── content/
+│   └── ui/
+│
+├── lib/
+│   ├── supabase/
+│   ├── openai/
+│   ├── utils/
+│   └── validations/
+│
+├── services/
+│   ├── ai/
+│   │   ├── product-ai.ts
+│   │   ├── lead-ai.ts
+│   │   ├── inquiry-ai.ts
+│   │   ├── sales-ai.ts
+│   │   ├── pricing-ai.ts
+│   │   └── content-ai.ts
+│   │
+│   ├── leads/
+│   ├── products/
+│   ├── quotations/
+│   └── content/
+│
+├── types/
+│   ├── product.ts
+│   ├── lead.ts
+│   ├── inquiry.ts
+│   ├── quotation.ts
+│   └── content.ts
+│
+├── supabase/
+│   ├── migrations/
+│   └── seed.sql
+│
+├── tests/
+│
+├── .env.example
+├── package.json
+├── tsconfig.json
+├── README.md
+└── middleware.ts
+现在开发 AI Export OS V1.0 数据库层。
+
+使用 Supabase PostgreSQL。
+
+根据项目PRD创建：
+
+products
+product_media
+leads
+lead_activities
+inquiries
+quotations
+followups
+contents
+ai_analyses
+market_research
+ai_tasks
+
+要求：
+
+1. 创建migration SQL
+2. 添加外键
+3. 添加必要索引
+4. 添加created_at
+5. 添加updated_at
+6. 使用UUID
+7. 保证删除关系合理
+8. 创建TypeScript Database types
+9. 不修改业务UI
+
+执行migration前检查SQL。
+
+完成后运行lint和build。
+现在开发Dashboard。
+
+Dashboard需要显示：
+
+Total Leads
+Hot Leads
+New Inquiries
+Pending Quotations
+Open Opportunities
+Won Deals
+Pipeline Value
+
+增加：
+
+AI Activity Today
+
+显示：
+
+New Leads
+Lead Analyses
+AI Generated Content
+AI Draft Replies
+Pending Human Approval
+
+目前可以使用真实数据库统计。
+
+如果数据库没有数据，请显示0。
+
+不要制造假数据。
+
+完成后测试响应式布局。
+
+运行lint和build。
+现在开发Product Center。
+
+功能：
+
+Product List
+Search
+Filter
+Create Product
+Edit Product
+Delete Product
+Product Detail
+
+Product Detail显示：
+
+Basic Information
+Specifications
+Cost
+Pricing
+Media
+Marketing Content
+
+增加：
+
+Generate with AI
+
+按钮。
+
+目前按钮先调用一个placeholder service。
+
+不要直接把OpenAI API写在React组件里。
+
+AI调用必须放在：
+
+services/ai/product-ai.ts
+
+完成后运行lint和build。
+现在开发Lead CRM。
+
+功能：
+
+Lead List
+Search
+Filter
+Create Lead
+Edit Lead
+Lead Detail
+Lead Activities
+
+Lead Detail显示：
+
+Company
+Country
+Industry
+Website
+Contact
+Email
+WhatsApp
+LinkedIn
+Lead Score
+Lead Level
+Status
+Notes
+Activity Timeline
+
+Lead Status：
+
+new
+contacted
+replied
+qualified
+opportunity
+quotation
+negotiation
+won
+lost
+
+Lead Level：
+
+low
+medium
+high
+hot
+
+不要开发自动发送邮件。
+
+完成后运行lint和build。
+现在开发Lead CRM。
+
+功能：
+
+Lead List
+Search
+Filter
+Create Lead
+Edit Lead
+Lead Detail
+Lead Activities
+
+Lead Detail显示：
+
+Company
+Country
+Industry
+Website
+Contact
+Email
+WhatsApp
+LinkedIn
+Lead Score
+Lead Level
+Status
+Notes
+Activity Timeline
+
+Lead Status：
+
+new
+contacted
+replied
+qualified
+opportunity
+quotation
+negotiation
+won
+lost
+
+Lead Level：
+
+low
+medium
+high
+hot
+
+不要开发自动发送邮件。
+
+完成后运行lint和build。
+现在开发Inquiry AI。
+
+创建：
+
+services/ai/inquiry-ai.ts
+
+实现：
+
+analyzeInquiry()
+
+输入：
+
+customer_message
+
+输出：
+
+{
+  "language": "",
+  "intent": "",
+  "product": "",
+  "quantity": null,
+  "budget": null,
+  "requirements": {},
+  "missing_information": [],
+  "customer_questions": [],
+  "urgency": "",
+  "lead_score": 0,
+  "summary": "",
+  "recommended_reply": ""
+}
+
+必须：
+
+1. JSON schema validation
+2. 保存AI分析结果
+3. 不自动发送
+4. 推荐回复进入Human Approval
+现在开发Quotation模块。
+
+要求：
+
+输入：
+
+product
+quantity
+cost
+shipping_cost
+insurance_cost
+other_cost
+profit_margin
+
+自动计算：
+
+total_cost
+profit
+selling_price
+margin
+
+支持：
+
+EXW
+FOB
+CFR
+CIF
+
+增加：
+
+minimum_price
+
+如果：
+
+selling_price < minimum_price
+
+显示：
+
+PRICE BELOW MINIMUM
+
+并阻止quotation进入approved状态。
+
+状态：
+
+draft
+review
+approved
+sent
+expired
+
+不要自动发送报价。
+
+完成后运行测试。
+现在开发Content Factory。
+
+输入：
+
+Product
+Target Country
+Target Customer
+Platform
+Content Type
+
+支持：
+
+LinkedIn
+Facebook
+Instagram
+TikTok
+YouTube
+Email
+WhatsApp
+
+生成：
+
+Title
+Hook
+Body
+CTA
+Hashtags
+Keywords
+
+所有AI生成内容默认：
+
+draft
+
+必须经过：
+
+draft
+review
+approved
+published
+
+才能进入published。
+
+暂时不要连接社交媒体自动发布API。
+现在开始开发AI Agent架构。
+
+创建：
+
+MarketAgent
+ProductAgent
+LeadAgent
+ContentAgent
+SalesAgent
+PricingAgent
+FollowupAgent
+
+要求：
+
+所有Agent必须使用统一接口：
+
+Agent.run(input)
+
+返回：
+
+{
+  task_id,
+  status,
+  result,
+  errors
+}
+
+所有Agent任务写入：
+
+ai_tasks
+
+Agent不得直接发送：
+
+Email
+WhatsApp
+LinkedIn
+报价
+合同
+
+所有外部动作必须进入：
+
+Human Approval Queue
+React
+↓
+Backend
+↓
+AI Service
+↓
+OpenAI
+{
+  "score": 92,
+  "level": "hot",
+  "reason": "..."
+}
